@@ -5,6 +5,14 @@ All notable changes to ntp-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.1 — 2026-11-29
+
+### Changed
+
+- `ntppkt.decode` extends the sign of the `poll` and `precision` bytes and of the `root_delay` and `root_dispersion` fields with `bits.sign_extend`.  The private `signed_byte` and `signed32` are removed.  No signature and no answer changed.
+- `ntpcalc.floor_div` keeps its body: `int.floor_div` links four bytes more into the image of `tests/embedded_probe.nv` on `nrf52-qemu`.
+- The package declares `novo = ">= 0.26.3"`.
+
 ## 0.1.0 — 2026-11-03
 
 ### Fixed

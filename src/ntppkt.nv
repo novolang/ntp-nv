@@ -146,26 +146,6 @@ fn put_u32(var out: [u8], at: Int, v: Int)
     out[at + 2] = (v >> 8) & 255
     out[at + 3] = v & 255
 
-// A byte the packet's own field says is signed, as the two signed
-// fields in the header are.
-@tier(embedded)
-fn signed_byte(v: Int) -> Int
-    if v >= 128
-        v - 256
-    else
-        v
-
-// The same for the two 32-bit fixed-point fields.  RFC 5905 § 7.3
-// writes them signed and a client that read them unsigned answers a
-// dispersion of four billion seconds for a byte pattern that means
-// minus one.
-@tier(embedded)
-fn signed32(v: Int) -> Int
-    if v >= 2147483648
-        v - 4294967296
-    else
-        v
-
 // Two to the power of a signed exponent field, clamped where the
 // packet's scale runs out: `poll` and `precision` are signed powers of
 // two seconds, and a server is free to send one no hardware can honour.
@@ -320,6 +300,11 @@ fn is_wellformed(bytes: [u8], at: Int, len: Int) -> Bool []
 // `@value` struct would box a copy of it — an allocation, and one the
 // embedded tier refuses — and a boxed packet is one a device cannot
 // hold.
+//
+// `poll` and `precision` are signed bytes and `root_delay` and
+// `root_dispersion` signed 32-bit fixed-point fields (RFC 5905 § 7.3).
+// A client that read them unsigned answers a dispersion of four billion
+// seconds for a byte pattern that means minus one.
 pub @tier(embedded)
 fn decode(bytes: [u8], at: Int) -> NtpPacket []
     let b0 = get_u8(bytes, at)
@@ -328,10 +313,10 @@ fn decode(bytes: [u8], at: Int) -> NtpPacket []
         version: (b0 >> 3) & 7,
         mode: b0 & 7,
         stratum: get_u8(bytes, at + 1),
-        poll: signed_byte(get_u8(bytes, at + 2)),
-        precision: signed_byte(get_u8(bytes, at + 3)),
-        root_delay: signed32(get_u32(bytes, at + 4)),
-        root_dispersion: signed32(get_u32(bytes, at + 8)),
+        poll: bits.sign_extend(get_u8(bytes, at + 2), 8),
+        precision: bits.sign_extend(get_u8(bytes, at + 3), 8),
+        root_delay: bits.sign_extend(get_u32(bytes, at + 4), 32),
+        root_dispersion: bits.sign_extend(get_u32(bytes, at + 8), 32),
         reference_id: get_u32(bytes, at + 12),
         reference_time: get_timestamp(bytes, at + 16),
         originate: get_timestamp(bytes, at + 24),
