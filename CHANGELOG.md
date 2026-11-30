@@ -5,6 +5,12 @@ All notable changes to ntp-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.2 — 2026-11-30
+
+### Changed
+
+- `ntpcalc.civil_of` calls `int.floor_div` in place of the private `floor_div`, 8 lines.  No signature and no answer changed.  The image of `tests/embedded_probe.nv` on `nrf52-qemu` is 9,544 bytes with the call and with the function (the probe built with `calendar-nv ^0.3.0`).  The package declares `novo = ">= 0.26.7"`, whose `int.floor_div` links no more than the function.
+
 ## 0.1.1 — 2026-11-29
 
 ### Changed

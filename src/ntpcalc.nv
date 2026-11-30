@@ -104,18 +104,6 @@ fn raw_delay_micros(e: NtpExchange) -> Int
 fn fraction_of_micros(micros: Int) -> Int
     micros * NTP_SECONDS_WRAP / 1000000
 
-// Division that rounds toward minus infinity.  A Unix second before
-// 1970 is negative, `-1 / 86400` is zero toward zero and minus one
-// here, and the difference between the two is a civil date one day out
-// for every timestamp in the first half of the era.
-@tier(embedded)
-fn floor_div(a: Int, b: Int) -> Int
-    let q = a / b
-    if a < 0 and q * b != a
-        q - 1
-    else
-        q
-
 // An exchange from its four timestamps.
 //
 // ```novo
@@ -299,7 +287,11 @@ fn fraction_micros(t: NtpTimestamp) -> Int []
 pub @tier(app)
 fn civil_of(t: NtpTimestamp) -> Result<CivilDateTime, CalError> []
     let unix = unix_seconds_of(t)
-    let day = floor_div(unix, 86400)
+    // `int.floor_div` rounds toward minus infinity.  A Unix second before
+    // 1970 is negative, `-1 / 86400` is zero toward zero and minus one
+    // there, and the difference between the two is a civil date one day out
+    // for every timestamp in the first half of the era.
+    let day = int.floor_div(unix, 86400)
     let secs = unix - day * 86400
     let tod = civil.time_of(secs / 3600, secs % 3600 / 60, secs % 60, fraction_micros(t) * 1000)!
     Ok(civil.datetime(civil.date_from_epoch_day(day), tod))
